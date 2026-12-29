@@ -703,6 +703,15 @@
           </button>
           <span class="hidden text-zinc-700 sm:inline">•</span>
           <p class="font-mono text-xs text-zinc-500" data-i18n="footer.commitment">Zero-Telemetry Commitment</p>
+          <!-- Conditional ICP Filing (shown only on .cn domains) -->
+          <span id="icp-separator" class="hidden text-zinc-700 sm:inline">•</span>
+          <a
+            id="icp-filing"
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden font-mono text-xs text-zinc-500 transition-colors hover:text-zinc-300"
+          >蜀ICP备2024075062号</a>
         </div>
 
         <div class="flex flex-wrap items-center gap-5 font-mono text-xs">
@@ -1080,6 +1089,18 @@
 
       // Initialize default language (English)
       applyLanguage('en');
+
+      // Show ICP filing badge only on .cn domains
+      if (/\.cn$/i.test(window.location.hostname)) {
+        const icpFiling = document.getElementById('icp-filing');
+        const icpSeparator = document.getElementById('icp-separator');
+        if (icpFiling) {
+          icpFiling.classList.remove('hidden');
+        }
+        if (icpSeparator) {
+          icpSeparator.classList.remove('hidden');
+        }
+      }
     })();
   </script>
 </body>
