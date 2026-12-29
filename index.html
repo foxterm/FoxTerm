@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoxTerm × UChat AI / Advisory — Native Apple Security &amp; On-Device AI Engineering</title>
+  <meta name="description" content="Zero-telemetry engineering advisory and custom architecture for App-Sandbox-compliant macOS & iOS applications built with native Swift, Metal, and C/C++." />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0D0D0E',
+            surface: '#161618',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #0D0D0E;
+      color: #F4F4F5;
+      font-family: 'Inter', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Architectural subtle grid */
+    .bg-tech-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Precision card with cold-white & cyan hover glow */
+    .precision-card {
+      background-color: #161618;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.25s ease;
+    }
+
+    .precision-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.14), 0 18px 45px -18px rgba(56, 189, 248, 0.18);
+    }
+
+    /* Featured Tier 2 card */
+    .precision-card-featured {
+      background: linear-gradient(180deg, #161618 0%, #10171C 100%);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 0 38px -16px rgba(56, 189, 248, 0.28);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .precision-card-featured:hover {
+      border-color: rgba(56, 189, 248, 0.72);
+      box-shadow: 0 0 52px -12px rgba(56, 189, 248, 0.38);
+    }
+
+    /* Availability pulse ring */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(2.0); opacity: 0; }
+      100% { transform: scale(2.0); opacity: 0; }
+    }
+
+    .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #38BDF8;
+      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Shields.io split security badges */
+    .shield-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      user-select: none;
+    }
+
+    .shield-label {
+      background-color: #1F1F23;
+      color: #A1A1AA;
+      padding: 6px 8px;
+      font-weight: 500;
+    }
+
+    .shield-value {
+      background-color: #0E2530;
+      color: #7DD3FC;
+      padding: 6px 8px;
+      font-weight: 600;
+      border-left: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .shield-value-light {
+      background-color: #27272A;
+      color: #F4F4F5;
+      padding: 6px 8px;
+      font-weight: 600;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0D0D0E; }
+    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+  </style>
+</head>
+<body class="bg-obsidian text-zinc-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Ambient Top Radial Glow -->
+  <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_60%_45%_at_50%_0%,rgba(56,189,248,0.11),rgba(13,13,14,0))]"></div>
+
+  <!-- 1. Top Sticky Navigation -->
+  <header class="sticky top-0 z-50 border-b border-white/[0.08] bg-[#0D0D0E]/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand Mark -->
+      <a href="#top" class="group flex items-center gap-3 focus:outline-none">
+        <div class="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-[#161618] transition-colors group-hover:border-sky-400/50">
+          <!-- Minimal Low-Poly Geometric SVG Icon -->
+          <svg class="h-5 w-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+            <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="rgba(255,255,255,0.65)" />
+            <polyline points="12,2 12,12 21,7" />
+            <polyline points="12,12 3,7" />
+            <line x1="12" y1="12" x2="12" y2="22" stroke="rgba(56,189,248,0.85)" />
+            <polygon points="12,7 17,10 12,13 7,10" fill="rgba(56,189,248,0.22)" stroke="rgba(56,189,248,0.9)" />
+          </svg>
+        </div>
+        <div class="flex flex-col leading-tight">
+          <span class="text-sm font-semibold tracking-tight text-white">FoxTerm <span class="text-zinc-500">×</span> UChat AI</span>
+          <span data-i18n="brand.sub" class="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">Advisory</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden items-center gap-6 md:flex">
+        <a href="#track-record" data-i18n="nav.trackRecord" class="text-xs font-medium text-zinc-400 transition-colors hover:text-white">Track Record</a>
+        <a href="#capabilities" data-i18n="nav.capabilities" class="text-xs font-medium text-zinc-400 transition-colors hover:text-white">Capabilities</a>
+        <a href="#engagement" data-i18n="nav.engagement" class="text-xs font-medium text-zinc-400 transition-colors hover:text-white">Engagement</a>
+
+        <!-- Bilingual Toggle Button -->
+        <button
+          id="lang-toggle-desktop"
+          type="button"
+          class="lang-toggle-btn inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#161618] px-2.5 py-1.5 font-mono text-[11px] font-medium text-zinc-300 transition-colors hover:border-sky-400/40 hover:text-white"
+          aria-label="Toggle language"
+        >
+          <span class="lang-en text-sky-300">EN</span>
+          <span class="text-zinc-600">/</span>
+          <span class="lang-zh text-zinc-500">中文</span>
+        </button>
+
+        <!-- Primary Email CTA -->
+        <a
+          href="#"
+          data-mailto="general"
+          class="mailto-link inline-flex items-center gap-2 rounded-md border border-sky-400/40 bg-sky-500/10 px-4 py-2 font-mono text-xs font-medium text-sky-200 transition-all hover:border-sky-300 hover:bg-sky-500/20 hover:text-white"
+        >
+          <span data-i18n="nav.cta">Email Advisory</span>
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </nav>
+
+      <!-- Mobile Controls -->
+      <div class="flex items-center gap-2 md:hidden">
+        <button
+          id="lang-toggle-mobile"
+          type="button"
+          class="lang-toggle-btn inline-flex items-center gap-1 rounded-md border border-white/10 bg-[#161618] px-2.5 py-2 font-mono text-[11px] font-medium text-zinc-300"
+          aria-label="Toggle language"
+        >
+          <span class="lang-en text-sky-300">EN</span>
+          <span class="text-zinc-600">/</span>
+          <span class="lang-zh text-zinc-500">中文</span>
+        </button>
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Toggle menu"
+          class="inline-flex items-center justify-center rounded-md border border-white/10 bg-[#161618] p-2 text-zinc-300 hover:border-white/25 hover:text-white"
+        >
+          <svg id="icon-menu-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="icon-menu-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden border-t border-white/[0.06] bg-[#111113] md:hidden">
+      <div class="flex flex-col space-y-1 px-4 py-4">
+        <a href="#track-record" data-i18n="nav.trackRecord" class="mobile-nav-link rounded-md px-3 py-2.5 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white">Track Record</a>
+        <a href="#capabilities" data-i18n="nav.capabilities" class="mobile-nav-link rounded-md px-3 py-2.5 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white">Capabilities</a>
+        <a href="#engagement" data-i18n="nav.engagement" class="mobile-nav-link rounded-md px-3 py-2.5 text-sm font-medium text-zinc-300 hover:bg-white/5 hover:text-white">Engagement</a>
+        <a href="#" data-mailto="general" class="mailto-link mobile-nav-link mt-2 inline-flex items-center justify-center gap-2 rounded-md border border-sky-400/40 bg-sky-500/15 px-4 py-2.5 font-mono text-xs font-medium text-sky-200 hover:bg-sky-500/25">
+          <span data-i18n="nav.cta">Email Advisory</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 2. Hero Section -->
+    <section class="relative overflow-hidden border-b border-white/[0.06] bg-tech-grid">
+      <!-- Subtle Low-Poly Wireframe Mesh Background -->
+      <svg class="pointer-events-none absolute right-[-110px] top-[-50px] hidden h-[620px] w-[700px] opacity-35 lg:block" viewBox="0 0 700 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="rgba(255,255,255,0.12)" stroke-width="1">
+          <polygon points="350,40 570,130 450,280" fill="rgba(56,189,248,0.03)" />
+          <polygon points="570,130 675,310 450,280" fill="rgba(255,255,255,0.015)" />
+          <polygon points="350,40 450,280 220,210" fill="rgba(255,255,255,0.01)" />
+          <polygon points="220,210 450,280 300,440" fill="rgba(56,189,248,0.025)" />
+          <polygon points="450,280 675,310 520,490" fill="rgba(56,189,248,0.02)" />
+          <polygon points="450,280 520,490 300,440" fill="rgba(255,255,255,0.012)" />
+          <polygon points="300,440 520,490 370,585" fill="rgba(56,189,248,0.015)" />
+          <line x1="220" y1="210" x2="90" y2="330" stroke="rgba(255,255,255,0.07)" />
+          <line x1="300" y1="440" x2="90" y2="330" stroke="rgba(255,255,255,0.07)" />
+        </g>
+        <g fill="#38BDF8">
+          <circle cx="350" cy="40" r="3" opacity="0.7" />
+          <circle cx="450" cy="280" r="3.5" opacity="0.9" />
+          <circle cx="220" cy="210" r="2.5" opacity="0.6" />
+          <circle cx="570" cy="130" r="2.5" opacity="0.6" />
+          <circle cx="300" cy="440" r="3" opacity="0.6" />
+          <circle cx="520" cy="490" r="2.5" opacity="0.5" />
+        </g>
+      </svg>
+
+      <div class="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 sm:pb-24 sm:pt-24 lg:px-8 lg:pb-28 lg:pt-28">
+        <!-- Status Pill -->
+        <div class="mb-7 inline-flex items-center gap-2.5 rounded-full border border-sky-400/25 bg-[#161618]/90 px-3.5 py-1.5 backdrop-blur-sm">
+          <span class="status-dot relative flex h-2 w-2 rounded-full bg-sky-400"></span>
+          <span data-i18n="hero.status" class="font-mono text-[11px] font-medium tracking-wider text-sky-200">
+            AVAILABLE FOR ENGINEERING ADVISORY &amp; CUSTOM ARCHITECTURE
+          </span>
+        </div>
+
+        <!-- H1 Headline -->
+        <h1 class="max-w-4xl text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <span data-i18n="hero.title1">Native Apple Security &amp;</span>
+          <br class="hidden sm:block" />
+          <span data-i18n="hero.title2" class="bg-gradient-to-r from-white via-zinc-100 to-sky-300 bg-clip-text text-transparent">
+            On-Device AI Engineering.
+          </span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p data-i18n="hero.subtitle" class="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+          Helping AI startups and engineering teams build zero-telemetry, App-Sandbox-compliant macOS &amp; iOS applications with native Swift, Metal, and C/C++ engines.
+        </p>
+
+        <!-- Action Buttons: Mailto + One-click Copy Email -->
+        <div class="mt-9 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+          <a
+            href="#"
+            data-mailto="general"
+            class="mailto-link inline-flex items-center justify-center gap-2.5 rounded-md border border-sky-300/60 bg-sky-400 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#0A0A0B] shadow-[0_0_28px_-6px_rgba(56,189,248,0.5)] transition-all hover:bg-sky-300"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span data-i18n="hero.ctaPrimary">Send Scope via Email</span>
+          </a>
+
+          <button
+            type="button"
+            data-copy-email
+            class="copy-email-btn inline-flex items-center justify-center gap-2.5 rounded-md border border-white/15 bg-[#161618] px-6 py-3.5 font-mono text-xs font-medium tracking-wider text-zinc-200 transition-all hover:border-sky-400/45 hover:bg-[#1C1C20] hover:text-white"
+          >
+            <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="copy-btn-text" data-i18n="hero.ctaCopy">Copy foxterm@icloud.com</span>
+          </button>
+        </div>
+
+        <!-- Shields.io-style Security Badges -->
+        <div class="mt-12 flex flex-wrap items-center gap-2.5 pt-2">
+          <div class="shield-badge">
+            <span class="shield-label" data-i18n="badge.platform">PLATFORM</span>
+            <span class="shield-value">APPLE SIGNED &amp; SANDBOXED</span>
+          </div>
+          <div class="shield-badge">
+            <span class="shield-label" data-i18n="badge.privacy">PRIVACY</span>
+            <span class="shield-value">ZERO TELEMETRY</span>
+          </div>
+          <div class="shield-badge">
+            <span class="shield-label" data-i18n="badge.stack">STACK</span>
+            <span class="shield-value-light">NATIVE SWIFT &amp; C</span>
+          </div>
+          <div class="shield-badge">
+            <span class="shield-label" data-i18n="badge.security">SECURITY</span>
+            <span class="shield-value">SAST 0-CVE PASSED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Track Record / Live Proof -->
+    <section id="track-record" class="border-b border-white/[0.06] py-20 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.18em] text-sky-400" data-i18n="track.kicker">01 // Track Record &amp; Live Proof</p>
+            <h2 class="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl" data-i18n="track.title">Shipped Production Proof on the App Store</h2>
+          </div>
+          <p class="max-w-md text-sm text-zinc-400" data-i18n="track.subtitle">
+            Not theoretical slide decks. Our advisory methodology is proven in production across two pure-native Apple ecosystem products.
+          </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-2">
+          <!-- Card 1: UChat AI 2.0 -->
+          <article class="precision-card flex flex-col justify-between rounded-xl p-6 sm:p-8">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 rounded border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                  <span data-i18n="track.badgeLive">App Store Live</span>
+                </span>
+                <a href="https://uchat.cn" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition-colors hover:border-sky-400/40 hover:text-sky-200">
+                  uchat.cn
+                  <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </a>
+              </div>
+
+              <h3 class="mt-5 text-xl font-semibold tracking-tight text-white sm:text-2xl">UChat AI 2.0</h3>
+              <p class="mt-1 font-mono text-xs text-zinc-500" data-i18n="track.uchat.meta">macOS &amp; iOS · Local-First AI Workspace &amp; Sandboxed Agent Runtime</p>
+
+              <p class="mt-4 text-sm leading-relaxed text-zinc-300" data-i18n="track.uchat.desc">
+                Engineered for 100% App Sandbox isolation with a custom Hermes JS permission-sandboxed runtime, fine-grained NetworkEgressPolicy, integrated libgit2 &amp; llama.cpp local inference, and Apple Vision / Speech / PDFKit on-device frameworks.
+              </p>
+
+              <ul class="mt-6 space-y-2.5 border-t border-white/[0.06] pt-5 text-xs text-zinc-400">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 font-mono text-sky-400">›</span>
+                  <span data-i18n="track.uchat.b1">100% macOS/iOS App Sandbox isolation with strict entitlement boundaries</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 font-mono text-sky-400">›</span>
+                  <span data-i18n="track.uchat.b2">Custom Hermes JS sandboxed runtime &amp; granular NetworkEgressPolicy</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 font-mono text-sky-400">›</span>
+                  <span data-i18n="track.uchat.b3">Integrated libgit2 + llama.cpp local inference &amp; Apple Vision / Speech / PDFKit</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">App Sandbox</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">Hermes JS</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">NetworkEgressPolicy</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">libgit2</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">llama.cpp</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">Vision / PDFKit</span>
+            </div>
+          </article>
+
+          <!-- Card 2: FoxTerm -->
+          <article class="precision-card flex flex-col justify-between rounded-xl p-6 sm:p-8">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="inline-flex items-center gap-1.5 rounded border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-300">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                  <span data-i18n="track.badgeLive">App Store Live</span>
+                </span>
+                <div class="flex items-center gap-2">
+                  <a href="https://foxterm.cn" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition-colors hover:border-sky-400/40 hover:text-sky-200">
+                    foxterm.cn
+                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                  </a>
+                </div>
+              </div>
+
+              <h3 class="mt-5 text-xl font-semibold tracking-tight text-white sm:text-2xl">FoxTerm</h3>
+              <p class="mt-1 font-mono text-xs text-zinc-500" data-i18n="track.fox.meta">macOS &amp; iOS · Native SSH / VNC Terminal &amp; Hardware-Keyed Ops</p>
+
+              <p class="mt-4 text-sm leading-relaxed text-zinc-300" data-i18n="track.fox.desc">
+                100% pure native Swift + Metal hardware-accelerated VNC rendering, integrating OpenSSL, libssh, and libvncclient with Apple Keychain &amp; Secure Enclave hardware-backed key isolation under a zero-telemetry architecture.
+              </p>
+
+              <ul class="mt-6 space-y-2.5 border-t border-white/[0.06] pt-5 text-xs text-zinc-400">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 font-mono text-sky-400">›</span>
+                  <span data-i18n="track.fox.b1">Pure native Swift + Metal GPU-accelerated VNC rendering pipeline</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 font-mono text-sky-400">›</span>
+                  <span data-i18n="track.fox.b2">Direct C-library integration: OpenSSL, libssh, and libvncclient</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 font-mono text-sky-400">›</span>
+                  <span data-i18n="track.fox.b3">Apple Keychain &amp; Secure Enclave isolation with zero-telemetry architecture</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-2">
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">Swift + Metal</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">OpenSSL</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">libssh</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">libvncclient</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">Secure Enclave</span>
+              <span class="rounded border border-white/10 bg-[#0D0D0E] px-2.5 py-1 font-mono text-[10px] text-zinc-300">Zero Telemetry</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Core Capabilities (2x2 Grid) -->
+    <section id="capabilities" class="border-b border-white/[0.06] py-20 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-12">
+          <p class="font-mono text-xs uppercase tracking-[0.18em] text-sky-400" data-i18n="cap.kicker">02 // Core Capabilities</p>
+          <h2 class="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl" data-i18n="cap.title">Low-Level Systems Engineering Matrix</h2>
+        </div>
+
+        <div class="grid gap-6 md:grid-cols-2">
+          <!-- 01 -->
+          <div class="precision-card rounded-xl p-6 sm:p-7">
+            <div class="mb-5 flex items-center justify-between">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-500/10 text-sky-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-500">01</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white" data-i18n="cap.1.title">Zero-Trust App Sandbox Architecture</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-400" data-i18n="cap.1.desc">
+              Strict macOS/iOS sandbox entitlements, path-traversal prevention, security-scoped bookmarks, and enterprise compliance engineered for clean App Store approval.
+            </p>
+          </div>
+
+          <!-- 02 -->
+          <div class="precision-card rounded-xl p-6 sm:p-7">
+            <div class="mb-5 flex items-center justify-between">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-500/10 text-sky-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-500">02</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white" data-i18n="cap.2.title">On-Device AI &amp; Local Inference Engines</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-400" data-i18n="cap.2.desc">
+              Production llama.cpp deployment, secure MCP protocol integration, and native Apple multimodal pipelines powered by Vision, Speech, and PDFKit.
+            </p>
+          </div>
+
+          <!-- 03 -->
+          <div class="precision-card rounded-xl p-6 sm:p-7">
+            <div class="mb-5 flex items-center justify-between">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-500/10 text-sky-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-500">03</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white" data-i18n="cap.3.title">High-Performance Swift &amp; C/C++ Bridging</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-400" data-i18n="cap.3.desc">
+              Eliminate Electron bloat with pure native Swift, deep C/C++ library bridging (OpenSSL, libssh, libgit2), and Metal GPU graphics acceleration.
+            </p>
+          </div>
+
+          <!-- 04 -->
+          <div class="precision-card rounded-xl p-6 sm:p-7">
+            <div class="mb-5 flex items-center justify-between">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-sky-400/25 bg-sky-500/10 text-sky-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-500">04</span>
+            </div>
+            <h3 class="text-lg font-semibold text-white" data-i18n="cap.4.title">Security Audits &amp; SAST Hardening</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-400" data-i18n="cap.4.desc">
+              Key storage security (Keychain &amp; Secure Enclave), network boundary auditing, and zero-telemetry verification for existing macOS &amp; iOS clients.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Engagement Models (3-Column Pricing) -->
+    <section id="engagement" class="border-b border-white/[0.06] py-20 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.18em] text-sky-400" data-i18n="eng.kicker">03 // Engagement Models</p>
+            <h2 class="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl" data-i18n="eng.title">Transparent Advisory Tiers</h2>
+          </div>
+          <p class="max-w-md text-sm text-zinc-400" data-i18n="eng.subtitle">
+            Every button opens your system mail client with a prefilled subject &amp; structured scope template addressed to foxterm@icloud.com.
+          </p>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+          <!-- Tier 1 -->
+          <div class="precision-card flex flex-col justify-between rounded-xl p-6 sm:p-7">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Tier 1</span>
+                <span class="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400" data-i18n="eng.t1.tag">Diagnostic</span>
+              </div>
+              <h3 class="mt-4 text-lg font-semibold text-white" data-i18n="eng.t1.title">Architecture &amp; Security Review</h3>
+              <div class="mt-4 flex items-baseline gap-1.5">
+                <span class="font-mono text-3xl font-semibold tracking-tight text-white">$250</span>
+                <span class="font-mono text-xs text-zinc-500" data-i18n="eng.t1.unit">/ hour</span>
+              </div>
+              <p class="mt-4 text-sm leading-relaxed text-zinc-400" data-i18n="eng.t1.desc">
+                1:1 deep architecture &amp; sandbox audit, App Store review risk elimination, and a written remediation report.
+              </p>
+              <ul class="mt-6 space-y-2.5 border-t border-white/[0.06] pt-5 text-xs text-zinc-300">
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t1.f1">1:1 deep-dive architecture session</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t1.f2">App Sandbox &amp; entitlement risk audit</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t1.f3">Written remediation report</span></li>
+              </ul>
+            </div>
+            <a
+              href="#"
+              data-mailto="tier1"
+              class="mailto-link mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/[0.04] px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-zinc-100 transition-all hover:border-sky-400/50 hover:bg-sky-500/10 hover:text-white"
+            >
+              <span data-i18n="eng.t1.cta">Inquire Tier 1 via Email</span>
+            </a>
+          </div>
+
+          <!-- Tier 2 (Featured Recommended) -->
+          <div class="precision-card-featured relative flex flex-col justify-between rounded-xl p-6 sm:p-7">
+            <div class="absolute -top-3 left-6">
+              <span data-i18n="eng.t2.badge" class="inline-flex items-center rounded-full border border-sky-300/60 bg-[#0D1A22] px-3 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-sky-200 shadow-lg">
+                Recommended
+              </span>
+            </div>
+            <div>
+              <div class="mt-2 flex items-center justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-sky-300">Tier 2</span>
+                <span class="rounded border border-sky-400/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-200" data-i18n="eng.t2.tag">Retainer</span>
+              </div>
+              <h3 class="mt-4 text-lg font-semibold text-white" data-i18n="eng.t2.title">Fractional Principal Engineer</h3>
+              <div class="mt-4 flex items-baseline gap-1.5">
+                <span class="font-mono text-3xl font-semibold tracking-tight text-white">$4,500</span>
+                <span class="font-mono text-xs text-zinc-400" data-i18n="eng.t2.unit">/ month</span>
+              </div>
+              <p class="mt-4 text-sm leading-relaxed text-zinc-300" data-i18n="eng.t2.desc">
+                Monthly retainer for ongoing architecture design, core low-level module code reviews, and direct engineering team mentoring.
+              </p>
+              <ul class="mt-6 space-y-2.5 border-t border-sky-400/15 pt-5 text-xs text-zinc-200">
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t2.f1">Ongoing architecture &amp; threat-model design</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t2.f2">Core Swift &amp; C/C++ module code reviews</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t2.f3">Direct team mentoring &amp; priority email</span></li>
+              </ul>
+            </div>
+            <a
+              href="#"
+              data-mailto="tier2"
+              class="mailto-link mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md border border-sky-300/70 bg-sky-400 px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-[#0A0A0B] shadow-[0_0_24px_-6px_rgba(56,189,248,0.5)] transition-all hover:bg-sky-300"
+            >
+              <span data-i18n="eng.t2.cta">Inquire Tier 2 via Email</span>
+            </a>
+          </div>
+
+          <!-- Tier 3 -->
+          <div class="precision-card flex flex-col justify-between rounded-xl p-6 sm:p-7">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Tier 3</span>
+                <span class="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-zinc-400" data-i18n="eng.t3.tag">Fixed Scope</span>
+              </div>
+              <h3 class="mt-4 text-lg font-semibold text-white" data-i18n="eng.t3.title">Turnkey Custom SDK / MVP</h3>
+              <div class="mt-4 flex items-baseline gap-1.5">
+                <span class="font-mono text-xs text-zinc-400" data-i18n="eng.t3.prefix">Starting at</span>
+                <span class="font-mono text-3xl font-semibold tracking-tight text-white">$8,000</span>
+              </div>
+              <p class="mt-4 text-sm leading-relaxed text-zinc-400" data-i18n="eng.t3.desc">
+                Fixed-scope delivery for native macOS/iOS secure AI client core modules or high-performance C/Swift bridging SDKs.
+              </p>
+              <ul class="mt-6 space-y-2.5 border-t border-white/[0.06] pt-5 text-xs text-zinc-300">
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t3.f1">Fixed-milestone native delivery</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t3.f2">Swift Package / XCFramework packaging</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span data-i18n="eng.t3.f3">SAST scan &amp; App Sandbox verification</span></li>
+              </ul>
+            </div>
+            <a
+              href="#"
+              data-mailto="tier3"
+              class="mailto-link mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/[0.04] px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider text-zinc-100 transition-all hover:border-sky-400/50 hover:bg-sky-500/10 hover:text-white"
+            >
+              <span data-i18n="eng.t3.cta">Inquire Tier 3 via Email</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Direct Email Protocol Section (Terminal-style Template Preview) -->
+    <section id="contact" class="py-20 sm:py-24">
+      <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-10 text-center">
+          <p class="font-mono text-xs uppercase tracking-[0.18em] text-sky-400" data-i18n="email.kicker">04 // Direct Email Protocol</p>
+          <h2 class="mt-2.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl" data-i18n="email.title">Zero-Telemetry Direct Communication</h2>
+          <p class="mx-auto mt-3 max-w-xl text-sm text-zinc-400" data-i18n="email.subtitle">
+            No web forms. No tracking scripts. No third-party scheduling widgets. Send your technical scope directly to our principal engineer.
+          </p>
+        </div>
+
+        <!-- Terminal Window -->
+        <div class="precision-card overflow-hidden rounded-xl">
+          <!-- Terminal Title Bar -->
+          <div class="flex items-center justify-between border-b border-white/[0.08] bg-[#111113] px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span>
+              <span class="ml-2 font-mono text-[11px] text-zinc-400">scope_template.eml</span>
+            </div>
+            <span class="rounded border border-sky-400/20 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-300">UTF-8 / PLAINTEXT</span>
+          </div>
+
+          <!-- Terminal Content (Live Bilingual Template Preview) -->
+          <div class="bg-[#0D0D0E] p-5 sm:p-7">
+            <pre id="email-template-preview" class="overflow-x-auto whitespace-pre-wrap font-mono text-xs leading-relaxed text-zinc-300 sm:text-[13px]"></pre>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="flex flex-col items-stretch justify-between gap-3 border-t border-white/[0.08] bg-[#161618] px-5 py-4 sm:flex-row sm:items-center sm:px-7">
+            <a
+              href="#"
+              data-mailto="general"
+              class="mailto-link inline-flex items-center justify-center gap-2 rounded-md border border-sky-300/60 bg-sky-400 px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#0A0A0B] transition-all hover:bg-sky-300"
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <span data-i18n="email.openBtn">Open in Mail App</span>
+            </a>
+
+            <button
+              id="copy-template-btn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-md border border-white/15 bg-white/[0.04] px-5 py-2.5 font-mono text-xs font-medium uppercase tracking-wider text-zinc-200 transition-all hover:border-sky-400/45 hover:bg-sky-500/10 hover:text-white"
+            >
+              <svg class="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copy-template-label" data-i18n="email.copyBtn">Copy Template &amp; Email</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="mt-5 text-center font-mono text-[11px] text-zinc-500" data-i18n="email.ndaNote">
+          Strict NDA Supported · Zero-Telemetry Direct Communication
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer class="border-t border-white/[0.08] bg-[#0A0A0B] py-12">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <!-- Footer Security Badges -->
+      <div class="mb-8 flex flex-wrap items-center gap-2.5">
+        <div class="shield-badge">
+          <span class="shield-label" data-i18n="badge.platform">PLATFORM</span>
+          <span class="shield-value">APPLE SIGNED &amp; SANDBOXED</span>
+        </div>
+        <div class="shield-badge">
+          <span class="shield-label" data-i18n="badge.privacy">PRIVACY</span>
+          <span class="shield-value">ZERO TELEMETRY</span>
+        </div>
+        <div class="shield-badge">
+          <span class="shield-label" data-i18n="badge.stack">STACK</span>
+          <span class="shield-value-light">NATIVE SWIFT &amp; C</span>
+        </div>
+        <div class="shield-badge">
+          <span class="shield-label" data-i18n="badge.security">SECURITY</span>
+          <span class="shield-value">SAST 0-CVE PASSED</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-start justify-between gap-4 border-t border-white/[0.06] pt-6 md:flex-row md:items-center">
+        <div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+          <p class="font-mono text-xs text-zinc-400">© 2026 FoxTerm &amp; UChat AI</p>
+          <span class="hidden text-zinc-700 sm:inline">•</span>
+          <button type="button" data-copy-email class="copy-email-btn text-left font-mono text-xs text-sky-300 transition-colors hover:text-sky-200">
+            <span data-i18n="footer.contact">Contact:</span> foxterm@icloud.com
+          </button>
+          <span class="hidden text-zinc-700 sm:inline">•</span>
+          <p class="font-mono text-xs text-zinc-500" data-i18n="footer.commitment">Zero-Telemetry Commitment</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 font-mono text-xs">
+          <a href="https://uchat.cn" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-zinc-400 transition-colors hover:text-sky-300">
+            uchat.cn
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+          <a href="https://foxterm.cn" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-zinc-400 transition-colors hover:text-sky-300">
+            foxterm.cn
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+          <a href="https://foxterm.app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-zinc-500 transition-colors hover:text-sky-300">
+            foxterm.app
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Minimal Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 right-6 z-50 translate-y-4 opacity-0 transition-all duration-300">
+    <div class="flex items-center gap-2.5 rounded-lg border border-sky-400/40 bg-[#161618] px-4 py-3 font-mono text-xs text-sky-200 shadow-2xl">
+      <svg class="h-4 w-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="toast-message">Copied!</span>
+    </div>
+  </div>
+
+  <!-- Zero-Dependency Bilingual + Mailto Engine -->
+  <script>
+    (function () {
+      const EMAIL = 'foxterm@icloud.com';
+      let currentLang = 'en';
+
+      const i18n = {
+        en: {
+          'brand.sub': 'Advisory',
+          'nav.trackRecord': 'Track Record',
+          'nav.capabilities': 'Capabilities',
+          'nav.engagement': 'Engagement',
+          'nav.cta': 'Email Advisory',
+          'hero.status': 'AVAILABLE FOR ENGINEERING ADVISORY & CUSTOM ARCHITECTURE',
+          'hero.title1': 'Native Apple Security &',
+          'hero.title2': 'On-Device AI Engineering.',
+          'hero.subtitle': 'Helping AI startups and engineering teams build zero-telemetry, App-Sandbox-compliant macOS & iOS applications with native Swift, Metal, and C/C++ engines.',
+          'hero.ctaPrimary': 'Send Scope via Email',
+          'hero.ctaCopy': 'Copy foxterm@icloud.com',
+          'badge.platform': 'PLATFORM',
+          'badge.privacy': 'PRIVACY',
+          'badge.stack': 'STACK',
+          'badge.security': 'SECURITY',
+          'track.kicker': '01 // Track Record & Live Proof',
+          'track.title': 'Shipped Production Proof on the App Store',
+          'track.subtitle': 'Not theoretical slide decks. Our advisory methodology is proven in production across two pure-native Apple ecosystem products.',
+          'track.badgeLive': 'App Store Live',
+          'track.uchat.meta': 'macOS & iOS · Local-First AI Workspace & Sandboxed Agent Runtime',
+          'track.uchat.desc': 'Engineered for 100% App Sandbox isolation with a custom Hermes JS permission-sandboxed runtime, fine-grained NetworkEgressPolicy, integrated libgit2 & llama.cpp local inference, and Apple Vision / Speech / PDFKit on-device frameworks.',
+          'track.uchat.b1': '100% macOS/iOS App Sandbox isolation with strict entitlement boundaries',
+          'track.uchat.b2': 'Custom Hermes JS sandboxed runtime & granular NetworkEgressPolicy',
+          'track.uchat.b3': 'Integrated libgit2 + llama.cpp local inference & Apple Vision / Speech / PDFKit',
+          'track.fox.meta': 'macOS & iOS · Native SSH / VNC Terminal & Hardware-Keyed Ops',
+          'track.fox.desc': '100% pure native Swift + Metal hardware-accelerated VNC rendering, integrating OpenSSL, libssh, and libvncclient with Apple Keychain & Secure Enclave hardware-backed key isolation under a zero-telemetry architecture.',
+          'track.fox.b1': 'Pure native Swift + Metal GPU-accelerated VNC rendering pipeline',
+          'track.fox.b2': 'Direct C-library integration: OpenSSL, libssh, and libvncclient',
+          'track.fox.b3': 'Apple Keychain & Secure Enclave isolation with zero-telemetry architecture',
+          'cap.kicker': '02 // Core Capabilities',
+          'cap.title': 'Low-Level Systems Engineering Matrix',
+          'cap.1.title': 'Zero-Trust App Sandbox Architecture',
+          'cap.1.desc': 'Strict macOS/iOS sandbox entitlements, path-traversal prevention, security-scoped bookmarks, and enterprise compliance engineered for clean App Store approval.',
+          'cap.2.title': 'On-Device AI & Local Inference Engines',
+          'cap.2.desc': 'Production llama.cpp deployment, secure MCP protocol integration, and native Apple multimodal pipelines powered by Vision, Speech, and PDFKit.',
+          'cap.3.title': 'High-Performance Swift & C/C++ Bridging',
+          'cap.3.desc': 'Eliminate Electron bloat with pure native Swift, deep C/C++ library bridging (OpenSSL, libssh, libgit2), and Metal GPU graphics acceleration.',
+          'cap.4.title': 'Security Audits & SAST Hardening',
+          'cap.4.desc': 'Key storage security (Keychain & Secure Enclave), network boundary auditing, and zero-telemetry verification for existing macOS & iOS clients.',
+          'eng.kicker': '03 // Engagement Models',
+          'eng.title': 'Transparent Advisory Tiers',
+          'eng.subtitle': 'Every button opens your system mail client with a prefilled subject & structured scope template addressed to foxterm@icloud.com.',
+          'eng.t1.tag': 'Diagnostic',
+          'eng.t1.title': 'Architecture & Security Review',
+          'eng.t1.unit': '/ hour',
+          'eng.t1.desc': '1:1 deep architecture & sandbox audit, App Store review risk elimination, and a written remediation report.',
+          'eng.t1.f1': '1:1 deep-dive architecture session',
+          'eng.t1.f2': 'App Sandbox & entitlement risk audit',
+          'eng.t1.f3': 'Written remediation report',
+          'eng.t1.cta': 'Inquire Tier 1 via Email',
+          'eng.t2.badge': 'Recommended',
+          'eng.t2.tag': 'Retainer',
+          'eng.t2.title': 'Fractional Principal Engineer',
+          'eng.t2.unit': '/ month',
+          'eng.t2.desc': 'Monthly retainer for ongoing architecture design, core low-level module code reviews, and direct engineering team mentoring.',
+          'eng.t2.f1': 'Ongoing architecture & threat-model design',
+          'eng.t2.f2': 'Core Swift & C/C++ module code reviews',
+          'eng.t2.f3': 'Direct team mentoring & priority email',
+          'eng.t2.cta': 'Inquire Tier 2 via Email',
+          'eng.t3.tag': 'Fixed Scope',
+          'eng.t3.title': 'Turnkey Custom SDK / MVP',
+          'eng.t3.prefix': 'Starting at',
+          'eng.t3.desc': 'Fixed-scope delivery for native macOS/iOS secure AI client core modules or high-performance C/Swift bridging SDKs.',
+          'eng.t3.f1': 'Fixed-milestone native delivery',
+          'eng.t3.f2': 'Swift Package / XCFramework packaging',
+          'eng.t3.f3': 'SAST scan & App Sandbox verification',
+          'eng.t3.cta': 'Inquire Tier 3 via Email',
+          'email.kicker': '04 // Direct Email Protocol',
+          'email.title': 'Zero-Telemetry Direct Communication',
+          'email.subtitle': 'No web forms. No tracking scripts. No third-party scheduling widgets. Send your technical scope directly to our principal engineer.',
+          'email.openBtn': 'Open in Mail App',
+          'email.copyBtn': 'Copy Template & Email',
+          'email.ndaNote': 'Strict NDA Supported · Zero-Telemetry Direct Communication',
+          'footer.contact': 'Contact:',
+          'footer.commitment': 'Zero-Telemetry Commitment',
+          'toast.copiedEmail': 'Copied foxterm@icloud.com!',
+          'toast.copiedTemplate': 'Template & email copied!',
+          'copiedShort': 'Copied!',
+          templates: {
+            general: {
+              subject: '[Advisory Inquiry] Native Apple Engineering & Security',
+              body: `Hi FoxTerm × UChat AI Advisory,\n\n- Project Overview:\n  [Briefly describe your product, architecture, or security goals]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [e.g., Immediate / Q1 / Flexible]\n\n- Budget Tier:\n  [Tier 1: $250/hr | Tier 2: $4,500/mo | Tier 3: $8,000+]\n\nBest regards,\n[Your Name & Company]`
+            },
+            tier1: {
+              subject: '[Tier 1 Inquiry] Architecture & Security Review ($250/hr)',
+              body: `Hi FoxTerm × UChat AI Advisory,\n\nI would like to schedule a Tier 1: Architecture & Security Review ($250/hr).\n\n- Project Overview:\n  [Briefly describe the architecture or App Sandbox issue]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Preferred week / urgency]\n\n- Budget Tier:\n  Tier 1 ($250/hr)\n\nBest regards,\n[Your Name & Company]`
+            },
+            tier2: {
+              subject: '[Tier 2 Inquiry] Fractional Principal Engineer ($4,500/mo)',
+              body: `Hi FoxTerm × UChat AI Advisory,\n\nI am interested in the Tier 2: Fractional Principal Engineer retainer ($4,500/mo).\n\n- Project Overview:\n  [Team size, tech stack, and engineering priorities]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Target start date]\n\n- Budget Tier:\n  Tier 2 ($4,500/mo)\n\nBest regards,\n[Your Name & Company]`
+            },
+            tier3: {
+              subject: '[Tier 3 Inquiry] Turnkey Custom SDK / MVP ($8,000+)',
+              body: `Hi FoxTerm × UChat AI Advisory,\n\nI would like to discuss a fixed-scope Tier 3: Turnkey Custom SDK / MVP engagement.\n\n- Project Overview:\n  [Describe the core module, C/Swift bridge, or AI client MVP]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Target milestone date]\n\n- Budget Tier:\n  Tier 3 (Starting at $8,000)\n\nBest regards,\n[Your Name & Company]`
+            }
+          }
+        },
+        zh: {
+          'brand.sub': '技术咨询',
+          'nav.trackRecord': '实证作品',
+          'nav.capabilities': '核心能力',
+          'nav.engagement': '合作套餐',
+          'nav.cta': '邮件咨询',
+          'hero.status': '开放技术咨询与定制架构合作',
+          'hero.title1': '纯原生 Apple 安全架构与',
+          'hero.title2': '端侧 AI 底层工程。',
+          'hero.subtitle': '协助 AI 初创公司与工程团队，使用纯原生 Swift、Metal 与 C/C++ 引擎打造零遥测、完全符合 App Sandbox 规范的 macOS & iOS 应用。',
+          'hero.ctaPrimary': '通过邮件发送需求',
+          'hero.ctaCopy': '复制 foxterm@icloud.com',
+          'badge.platform': '平台规范',
+          'badge.privacy': '隐私标准',
+          'badge.stack': '技术栈',
+          'badge.security': '安全审计',
+          'track.kicker': '01 // 实证作品与背书',
+          'track.title': '已上架 App Store 的生产级验证',
+          'track.subtitle': '拒绝纸上谈兵。我们的咨询方法论已在两款纯原生 Apple 生态产品中经过严格的生产验证。',
+          'track.badgeLive': '已上架 App Store',
+          'track.uchat.meta': 'macOS & iOS · 本地优先 AI 工作区与沙盒运行时',
+          'track.uchat.desc': '严格遵循 100% App Sandbox 隔离，内置自研 Hermes JS 权限沙盒运行时、细粒度网络出口策略（NetworkEgressPolicy），集成 libgit2 与 llama.cpp 本地推理，融合 Apple Vision / Speech / PDFKit 端侧框架。',
+          'track.uchat.b1': '100% macOS/iOS App Sandbox 隔离与严格权限边界',
+          'track.uchat.b2': '自研 Hermes JS 权限沙盒运行时与细粒度 NetworkEgressPolicy',
+          'track.uchat.b3': '集成 libgit2 / llama.cpp 本地推理与 Apple Vision / Speech / PDFKit',
+          'track.fox.meta': 'macOS & iOS · 原生 SSH / VNC 终端与硬件级密钥隔离',
+          'track.fox.desc': '100% 纯原生 Swift + Metal 硬件加速 VNC 渲染，深度集成 OpenSSL / libssh / libvncclient，结合 Apple Keychain 与 Secure Enclave 硬件级密钥隔离，坚持零遥测架构。',
+          'track.fox.b1': '100% 纯原生 Swift + Metal GPU 加速 VNC 渲染管线',
+          'track.fox.b2': '底层 C 库深度桥接：OpenSSL、libssh 与 libvncclient',
+          'track.fox.b3': 'Apple Keychain & Secure Enclave 硬件隔离与零遥测架构',
+          'cap.kicker': '02 // 核心能力矩阵',
+          'cap.title': '底层系统工程服务',
+          'cap.1.title': 'Zero-Trust App Sandbox Architecture',
+          'cap.1.desc': 'macOS/iOS 严格沙盒权限、防路径穿越、安全作用域书签与企业安全合规落地，确保顺利通过 App Store 审核。',
+          'cap.2.title': 'On-Device AI & Local Inference Engines',
+          'cap.2.desc': 'llama.cpp 端侧本地推理部署、MCP 协议安全接入，以及基于 Apple Vision / Speech / PDFKit 的原生多模态管线。',
+          'cap.3.title': 'High-Performance Swift & C/C++ Bridging',
+          'cap.3.desc': '摆脱 Electron 内存膨胀与卡顿，深度桥接 C/C++ 底层库（OpenSSL、libssh、libgit2）与 Metal 图形加速。',
+          'cap.4.title': 'Security Audits & SAST Hardening',
+          'cap.4.desc': '针对现有 Apple 客户端的密钥存储安全（Keychain / Secure Enclave）、网络边界审计与零遥测架构加固。',
+          'eng.kicker': '03 // 合作模式与报价',
+          'eng.title': '透明、高确定性的顾问套餐',
+          'eng.subtitle': '点击任意套餐按钮将自动唤起系统邮件客户端，收件人为 foxterm@icloud.com，并预填对应主题与结构化咨询模板。',
+          'eng.t1.tag': '诊断审计',
+          'eng.t1.title': 'Architecture & Security Review',
+          'eng.t1.unit': '/ 小时',
+          'eng.t1.desc': '1v1 深度架构与沙盒安全审计、App Store 审核排雷，并附带书面整改报告。',
+          'eng.t1.f1': '1v1 深度架构诊断会议',
+          'eng.t1.f2': 'App Sandbox 与权限边界排雷',
+          'eng.t1.f3': '书面整改清单报告',
+          'eng.t1.cta': '邮件咨询 Tier 1',
+          'eng.t2.badge': '主推方案',
+          'eng.t2.tag': '按月顾问',
+          'eng.t2.title': 'Fractional Principal Engineer',
+          'eng.t2.unit': '/ 月',
+          'eng.t2.desc': '按月顾问制，深度参与架构设计、核心底层模块 Code Review 与工程团队指导。',
+          'eng.t2.f1': '持续架构设计与威胁建模',
+          'eng.t2.f2': '核心 Swift / C++ 模块 Code Review',
+          'eng.t2.f3': '团队技术指导与高优邮件响应',
+          'eng.t2.cta': '邮件咨询 Tier 2',
+          'eng.t3.tag': '固定周期',
+          'eng.t3.title': 'Turnkey Custom SDK / MVP',
+          'eng.t3.prefix': '起价',
+          'eng.t3.desc': '固定周期交付，定制开发原生 macOS/iOS 安全 AI 客户端核心模块或高性能 C/Swift 桥接 SDK。',
+          'eng.t3.f1': '按里程碑固定周期交付',
+          'eng.t3.f2': 'Swift Package / XCFramework 封装交付',
+          'eng.t3.f3': 'SAST 静态安全扫描与沙盒验证',
+          'eng.t3.cta': '邮件咨询 Tier 3',
+          'email.kicker': '04 // 极简邮件对接协议',
+          'email.title': '零遥测直连沟通',
+          'email.subtitle': '无第三方在线表单，无追踪脚本，无外部日历插件。直接通过邮件发送您的技术需求给首席工程师。',
+          'email.openBtn': '唤起邮件客户端',
+          'email.copyBtn': '复制模板与邮箱',
+          'email.ndaNote': '支持签署严格保密协议（Strict NDA）· 零遥测直连沟通',
+          'footer.contact': '联系邮箱：',
+          'footer.commitment': 'Zero-Telemetry 零遥测承诺',
+          'toast.copiedEmail': '已复制 foxterm@icloud.com！',
+          'toast.copiedTemplate': '已复制邮件模板与邮箱！',
+          'copiedShort': '已复制！',
+          templates: {
+            general: {
+              subject: '[技术咨询] 原生 Apple 生态工程与安全架构',
+              body: `您好 FoxTerm × UChat AI 顾问团队，\n\n- 项目背景 (Project Overview)：\n  [简要描述您的产品、架构或安全目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [例如：近期启动 / Q1 / 灵活]\n\n- 预算档位 (Budget Tier)：\n  [Tier 1: $250/小时 | Tier 2: $4,500/月 | Tier 3: $8,000 起]\n\n此致，\n[您的称呼与公司名称]`
+            },
+            tier1: {
+              subject: '[Tier 1 咨询] 架构与安全审计 ($250/小时)',
+              body: `您好 FoxTerm × UChat AI 顾问团队，\n\n我希望预约 Tier 1：Architecture & Security Review（$250/小时）。\n\n- 项目背景 (Project Overview)：\n  [简要描述架构瓶颈或 App Sandbox 审核问题]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [期望沟通时间]\n\n- 预算档位 (Budget Tier)：\n  Tier 1 ($250/小时)\n\n此致，\n[您的称呼与公司名称]`
+            },
+            tier2: {
+              subject: '[Tier 2 咨询] Fractional Principal Engineer ($4,500/月)',
+              body: `您好 FoxTerm × UChat AI 顾问团队，\n\n我希望了解 Tier 2：Fractional Principal Engineer 按月顾问服务（$4,500/月）。\n\n- 项目背景 (Project Overview)：\n  [团队规模、当前技术栈与核心研发目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [计划启动时间]\n\n- 预算档位 (Budget Tier)：\n  Tier 2 ($4,500/月)\n\n此致，\n[您的称呼与公司名称]`
+            },
+            tier3: {
+              subject: '[Tier 3 咨询] Turnkey Custom SDK / MVP 定制开发 ($8,000 起)',
+              body: `您好 FoxTerm × UChat AI 顾问团队，\n\n我希望沟通 Tier 3：Turnkey Custom SDK / MVP 固定周期定制开发。\n\n- 项目背景 (Project Overview)：\n  [描述核心模块、C/Swift 桥接需求或 AI 客户端 MVP 目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [期望交付里程碑]\n\n- 预算档位 (Budget Tier)：\n  Tier 3 ($8,000 起)\n\n此致，\n[您的称呼与公司名称]`
+            }
+          }
+        }
+      };
+
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toast.classList.remove('translate-y-4', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('translate-y-0', 'opacity-100');
+          toast.classList.add('translate-y-4', 'opacity-0');
+        }, 2500);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'absolute';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      function buildMailtoHref(key) {
+        const tpl = i18n[currentLang].templates[key] || i18n[currentLang].templates.general;
+        return `mailto:${EMAIL}?subject=${encodeURIComponent(tpl.subject)}&body=${encodeURIComponent(tpl.body)}`;
+      }
+
+      function updateTemplatePreview() {
+        const tpl = i18n[currentLang].templates.general;
+        const preview = document.getElementById('email-template-preview');
+        if (preview) {
+          preview.textContent = `To: ${EMAIL}\nSubject: ${tpl.subject}\n\n${tpl.body}`;
+        }
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        const dict = i18n[lang];
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key] !== undefined) {
+            el.textContent = dict[key];
+          }
+        });
+
+        document.querySelectorAll('.mailto-link').forEach((link) => {
+          const key = link.getAttribute('data-mailto') || 'general';
+          link.setAttribute('href', buildMailtoHref(key));
+        });
+
+        // Update EN / 中文 toggle visual states
+        document.querySelectorAll('.lang-en').forEach((el) => {
+          el.classList.toggle('text-sky-300', lang === 'en');
+          el.classList.toggle('text-zinc-500', lang !== 'en');
+        });
+        document.querySelectorAll('.lang-zh').forEach((el) => {
+          el.classList.toggle('text-sky-300', lang === 'zh');
+          el.classList.toggle('text-zinc-500', lang !== 'zh');
+        });
+
+        updateTemplatePreview();
+      }
+
+      // Bind bilingual toggles
+      document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyLanguage(currentLang === 'en' ? 'zh' : 'en');
+        });
+      });
+
+      // Bind one-click copy email buttons
+      document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          copyText(EMAIL).then(() => {
+            showToast(i18n[currentLang]['toast.copiedEmail']);
+            const label = btn.querySelector('.copy-btn-text');
+            if (label) {
+              const original = i18n[currentLang]['hero.ctaCopy'];
+              label.textContent = i18n[currentLang]['copiedShort'];
+              setTimeout(() => {
+                label.textContent = i18n[currentLang]['hero.ctaCopy'] || original;
+              }, 1800);
+            }
+          });
+        });
+      });
+
+      // Bind copy template & email button
+      const copyTemplateBtn = document.getElementById('copy-template-btn');
+      const copyTemplateLabel = document.getElementById('copy-template-label');
+      if (copyTemplateBtn) {
+        copyTemplateBtn.addEventListener('click', () => {
+          const tpl = i18n[currentLang].templates.general;
+          const fullText = `To: ${EMAIL}\nSubject: ${tpl.subject}\n\n${tpl.body}`;
+          copyText(fullText).then(() => {
+            showToast(i18n[currentLang]['toast.copiedTemplate']);
+            if (copyTemplateLabel) {
+              copyTemplateLabel.textContent = i18n[currentLang]['copiedShort'];
+              setTimeout(() => {
+                copyTemplateLabel.textContent = i18n[currentLang]['email.copyBtn'];
+              }, 1800);
+            }
+          });
+        });
+      }
+
+      // Mobile menu toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('icon-menu-open');
+      const iconClose = document.getElementById('icon-menu-close');
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isHidden = mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden', !isHidden);
+          iconOpen.classList.toggle('hidden', isHidden);
+          iconClose.classList.toggle('hidden', !isHidden);
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            iconOpen.classList.remove('hidden');
+            iconClose.classList.add('hidden');
+          });
+        });
+      }
+
+      // Initialize default language (English)
+      applyLanguage('en');
+    })();
+  </script>
+</body>
+</html>
