@@ -22,9 +22,10 @@ SSH · VNC · SFTP · Docker · Podman — 高性能、隐私优先的终端套�
 
 | 平台 | 链接 |
 |------|------|
-| macOS (DMG) | [GitHub Releases](https://github.com/foxterm/FoxTerm/releases/latest/download/FoxTerm.dmg) |
 | macOS & iOS/iPadOS | [App Store](https://apps.apple.com/us/app/foxterm/id6760452891) |
 | 官网 | [foxterm.app](https://foxterm.app) |
+
+FoxTerm 仅通过 App Store 分发。
 
 ## 核心库
 
@@ -43,20 +44,13 @@ SSH · VNC · SFTP · Docker · Podman — 高性能、隐私优先的终端套�
 - macOS 14 (Sonoma) 或更高版本
 - iOS / iPadOS
 
-## FoxTerm Pro
+## 价格
 
-免费版解锁全部功能 — SSH、SFTP、VNC、监控和容器管理 — 但有节点（服务器）数量上限。FoxTerm Pro 取消上限，支持**无限节点**，一个订阅同时解锁 macOS 和 iOS/iPadOS 客户端（同一 Apple ID）。
-
-- **macOS（公证签名版）** — 使用 Pro 许可证密钥激活（月付、季付、年付或终身方案），购买后即时交付
-- **iOS / iPadOS** — 购买后自动激活，无需许可证密钥
-
-购买地址：[pay.foxterm.app](https://pay.foxterm.app)
+FoxTerm 完全免费。SSH、SFTP、VNC、实时监控、容器管理与无限节点等全部功能已在 macOS 和 iOS/iPadOS 上解锁。没有订阅、没有内购，也不需要许可证密钥。
 
 ## 自动更新
 
-- 基于 Sparkle 的自动更新，签名 appcast
-- Appcast 地址：<https://foxterm.app/appcast.xml>
-- 更新入口：App 菜单 → **检查更新**
+更新通过 App Store 提供。
 
 ## 安全性
 

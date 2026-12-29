@@ -22,9 +22,10 @@ SSH · VNC · SFTP · Docker · Podman — a high-performance, privacy-first ter
 
 | Platform | Link |
 | --- | --- |
-| macOS (DMG) | [GitHub Releases](https://github.com/foxterm/FoxTerm/releases/latest/download/FoxTerm.dmg) |
 | macOS & iOS/iPadOS | [App Store](https://apps.apple.com/us/app/foxterm/id6760452891) |
 | Website | [foxterm.app](https://foxterm.app) |
+
+FoxTerm is distributed through the App Store only.
 
 ## Core Libraries
 
@@ -43,20 +44,13 @@ SSH · VNC · SFTP · Docker · Podman — a high-performance, privacy-first ter
 - macOS 14 (Sonoma) or later
 - iOS / iPadOS
 
-## FoxTerm Pro
+## Pricing
 
-The free version unlocks every feature — SSH, SFTP, VNC, telemetry, and container management — with a cap on the number of nodes (servers) you can manage. FoxTerm Pro removes the cap for **unlimited nodes**, and a single subscription unlocks both macOS and iOS/iPadOS clients under the same Apple ID.
-
-- **macOS (notarized build)** — activate with a Pro license key (monthly, quarterly, yearly, or lifetime plans), delivered instantly after checkout
-- **iOS / iPadOS** — activates automatically with your purchase, no license key required
-
-Buy at [pay.foxterm.app](https://pay.foxterm.app).
+FoxTerm is completely free. Every feature — SSH, SFTP, VNC, real-time telemetry, container management, and unlimited nodes — is unlocked on macOS and iOS/iPadOS. No subscription, no in-app purchases, and no license key.
 
 ## Auto-Updates
 
-- Sparkle-based automatic updates with a signed appcast
-- Appcast: <https://foxterm.app/appcast.xml>
-- Updates appear under the app menu → **Check for Updates**
+Updates are delivered through the App Store.
 
 ## Security
 
