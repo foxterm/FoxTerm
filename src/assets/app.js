@@ -430,8 +430,12 @@
             });
     }
 
-    // Initialize default language (English)
-    applyLanguage("en");
+    // Browser primary language: Chinese → zh, everything else → English
+    const browserLang =
+        navigator.language ||
+        (Array.isArray(navigator.languages) && navigator.languages[0]) ||
+        "en";
+    applyLanguage(/^zh(?:[-_]|$)/i.test(browserLang) ? "zh" : "en");
 
     // Show ICP filing badge only on .cn domains
     if (/\.cn$/i.test(window.location.hostname)) {
