@@ -59,6 +59,18 @@ FoxTerm 完全免费。SSH、SFTP、VNC、实时监控、容器管理与无限�
 - **原生加密** — C 原生引擎，支持 Ed25519 和现代密码套件
 - **iCloud 同步** — 配置仅通过你的私有加密 iCloud 容器同步
 
+## 构建
+
+源码位于 `src/`：`index.html`、`input.css`（Tailwind 入口）、`assets/style.css`（自定义样式）以及 `assets/app.js`，仓库根目录另有 `tailwind.config.js`；`public/` 中的静态文件会原样复制到产物中。
+
+```bash
+npm install
+npm run build   # 压缩 HTML/CSS/JS，输出到 out/
+npm run check   # 校验编译产物
+```
+
+GitHub Pages 工作流会构建并发布 `out/`。
+
 ## 支持
 
 - 邮箱：[foxterm@icloud.com](mailto:foxterm@icloud.com)

@@ -1,0 +1,143 @@
+:root {
+    color-scheme: dark;
+}
+
+body {
+    background-color: #0d0d0e;
+    color: #f4f4f5;
+    font-family:
+        "Inter",
+        system-ui,
+        -apple-system,
+        "PingFang SC",
+        "Microsoft YaHei",
+        sans-serif;
+    overflow-x: hidden;
+}
+
+/* Architectural subtle grid */
+.bg-tech-grid {
+    background-image:
+        linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0.028) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.028) 1px,
+            transparent 1px
+        );
+    background-size: 48px 48px;
+}
+
+/* Precision card with cold-white & cyan hover glow */
+.precision-card {
+    background-color: #161618;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition:
+        border-color 0.28s ease,
+        box-shadow 0.28s ease,
+        transform 0.25s ease;
+}
+
+.precision-card:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow:
+        0 0 0 1px rgba(56, 189, 248, 0.14),
+        0 18px 45px -18px rgba(56, 189, 248, 0.18);
+}
+
+/* Featured Tier 2 card */
+.precision-card-featured {
+    background: linear-gradient(180deg, #161618 0%, #10171c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    box-shadow: 0 0 38px -16px rgba(56, 189, 248, 0.28);
+    transition:
+        border-color 0.28s ease,
+        box-shadow 0.28s ease;
+}
+
+.precision-card-featured:hover {
+    border-color: rgba(56, 189, 248, 0.72);
+    box-shadow: 0 0 52px -12px rgba(56, 189, 248, 0.38);
+}
+
+/* Availability pulse ring */
+@keyframes pulse-ring {
+    0% {
+        transform: scale(0.85);
+        opacity: 0.9;
+    }
+    70% {
+        transform: scale(2);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+.status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background-color: #38bdf8;
+    animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1)
+        infinite;
+}
+
+/* Shields.io split security badges */
+.shield-badge {
+    display: inline-flex;
+    align-items: center;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    user-select: none;
+}
+
+.shield-label {
+    background-color: #1f1f23;
+    color: #a1a1aa;
+    padding: 6px 8px;
+    font-weight: 500;
+}
+
+.shield-value {
+    background-color: #0e2530;
+    color: #7dd3fc;
+    padding: 6px 8px;
+    font-weight: 600;
+    border-left: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.shield-value-light {
+    background-color: #27272a;
+    color: #f4f4f5;
+    padding: 6px 8px;
+    font-weight: 600;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #0d0d0e;
+}
+::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+}

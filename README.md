@@ -59,6 +59,18 @@ Updates are delivered through the App Store.
 - **Native crypto** — C-native engines with Ed25519 and modern cipher suites
 - **iCloud sync** — configuration synced exclusively through your private, encrypted iCloud container
 
+## Build
+
+Source lives in `src/` — `index.html`, `input.css` (Tailwind entry), `assets/style.css` (custom CSS) and `assets/app.js` — with `tailwind.config.js` at the repository root. Static files in `public/` are copied as-is.
+
+```bash
+npm install
+npm run build   # minify HTML/CSS/JS and emit out/
+npm run check   # verify the compiled output
+```
+
+The GitHub Pages workflow builds and deploys `out/`.
+
 ## Support
 
 - Email: [foxterm@icloud.com](mailto:foxterm@icloud.com)
