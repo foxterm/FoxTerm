@@ -15,23 +15,67 @@ body {
     overflow-x: hidden;
 }
 
-/* Architectural subtle grid */
-.bg-tech-grid {
+/* Ambient background: twin warm radial glows + fading fine grid */
+.ambient-bg {
+    --ambient-glow-a: rgba(255, 94, 0, 0.16);
+    --ambient-glow-b: rgba(255, 128, 0, 0.11);
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ambient-glow {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(
+            circle at 15% 10%,
+            var(--ambient-glow-a),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 88% 5%,
+            var(--ambient-glow-b),
+            transparent 28%
+        );
+}
+
+.ambient-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
     background-image:
         linear-gradient(
-            to right,
-            rgba(255, 255, 255, 0.028) 1px,
+            rgba(255, 255, 255, 0.5) 1px,
             transparent 1px
         ),
         linear-gradient(
-            to bottom,
-            rgba(255, 255, 255, 0.028) 1px,
+            90deg,
+            rgba(255, 255, 255, 0.5) 1px,
             transparent 1px
         );
-    background-size: 48px 48px;
+    background-size: 64px 64px;
+    -webkit-mask-image: linear-gradient(to bottom, black, transparent 90%);
+    mask-image: linear-gradient(to bottom, black, transparent 90%);
 }
 
-/* Precision card with cold-white & cyan hover glow */
+/* Orange gradient headline accent, shared with foxterm.app */
+.orange-gradient-text {
+    background: linear-gradient(135deg, #ff8a00 0, #ff3d00 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.advisory-mark {
+    filter: drop-shadow(0 0 14px rgba(255, 128, 0, 0.3));
+}
+
+/* Precision card with warm orange hover glow */
 .precision-card {
     background-color: #161618;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -42,25 +86,85 @@ body {
 }
 
 .precision-card:hover {
-    border-color: rgba(56, 189, 248, 0.35);
+    border-color: rgba(255, 128, 0, 0.35);
     box-shadow:
-        0 0 0 1px rgba(56, 189, 248, 0.14),
-        0 18px 45px -18px rgba(56, 189, 248, 0.18);
+        0 0 0 1px rgba(255, 128, 0, 0.14),
+        0 18px 45px -18px rgba(255, 128, 0, 0.18);
 }
 
 /* Featured Tier 2 card */
 .precision-card-featured {
-    background: linear-gradient(180deg, #161618 0%, #10171c 100%);
-    border: 1px solid rgba(56, 189, 248, 0.42);
-    box-shadow: 0 0 38px -16px rgba(56, 189, 248, 0.28);
+    background: linear-gradient(180deg, #161618 0%, #1a1208 100%);
+    border: 1px solid rgba(255, 128, 0, 0.42);
+    box-shadow: 0 0 38px -16px rgba(255, 128, 0, 0.28);
     transition:
         border-color 0.28s ease,
         box-shadow 0.28s ease;
 }
 
 .precision-card-featured:hover {
-    border-color: rgba(56, 189, 248, 0.72);
-    box-shadow: 0 0 52px -12px rgba(56, 189, 248, 0.38);
+    border-color: rgba(255, 128, 0, 0.72);
+    box-shadow: 0 0 52px -12px rgba(255, 128, 0, 0.38);
+}
+
+/* Primary CTA, matched to the Advisory card on foxterm.app */
+.cta-primary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.75rem;
+    background: linear-gradient(110deg, #ff5e00 0%, #ff8000 100%);
+    color: #fff;
+    box-shadow:
+        0 14px 38px -16px rgba(255, 128, 0, 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.3s ease,
+        filter 0.25s ease;
+}
+
+.cta-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.32) 50%,
+        transparent 70%
+    );
+    transform: translateX(-130%);
+    transition: transform 0.65s ease;
+}
+
+.cta-primary > * {
+    position: relative;
+    z-index: 1;
+}
+
+.cta-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow:
+        0 18px 46px -16px rgba(255, 128, 0, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.cta-primary:hover::before {
+    transform: translateX(130%);
+}
+
+.cta-primary:active {
+    transform: translateY(0) scale(0.99);
+}
+
+.cta-primary:focus-visible {
+    outline: 2px solid rgba(255, 128, 0, 0.9);
+    outline-offset: 3px;
 }
 
 /* Availability pulse ring */
@@ -84,7 +188,7 @@ body {
     position: absolute;
     inset: 0;
     border-radius: 9999px;
-    background-color: #38bdf8;
+    background-color: #ff8000;
     animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1)
         infinite;
 }
@@ -111,11 +215,11 @@ body {
 }
 
 .shield-value {
-    background-color: #0e2530;
-    color: #7dd3fc;
+    background-color: #24160a;
+    color: #ffbf47;
     padding: 6px 8px;
     font-weight: 600;
-    border-left: 1px solid rgba(56, 189, 248, 0.2);
+    border-left: 1px solid rgba(255, 128, 0, 0.22);
 }
 
 .shield-value-light {

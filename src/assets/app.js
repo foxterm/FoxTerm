@@ -12,9 +12,9 @@
             "hero.status":
                 "AVAILABLE FOR ENGINEERING ADVISORY & CUSTOM ARCHITECTURE",
             "hero.title1": "Native Apple Security &",
-            "hero.title2": "On-Device AI Engineering.",
+            "hero.title2": " On-Device AI Engineering.",
             "hero.subtitle":
-                "Helping AI startups and engineering teams build zero-telemetry, App-Sandbox-compliant macOS &amp; iOS applications with native Swift, Metal, and C/C++ engines.",
+                "The team behind FoxTerm, FoxGit and UChat AI helps AI startups and engineering teams build zero-telemetry, App-Sandbox-compliant macOS & iOS applications with native Swift, Metal, and C/C++ engines.",
             "hero.ctaPrimary": "Send Scope via Email",
             "hero.ctaCopy": "Copy foxterm@icloud.com",
             "badge.platform": "PLATFORM",
@@ -25,7 +25,7 @@
             "track.title":
                 "Shipped Production Proof on the App Store",
             "track.subtitle":
-                "Not theoretical slide decks. Our advisory methodology is proven in production across two pure-native Apple ecosystem products.",
+                "Not theoretical slide decks. Our advisory methodology is proven in production across three pure-native Apple ecosystem products.",
             "track.badgeLive": "App Store Live",
             "track.uchat.meta":
                 "macOS & iOS · Local-First AI Workspace & Sandboxed Agent Runtime",
@@ -47,6 +47,16 @@
                 "Direct C-library integration: OpenSSL, libssh, and libvncclient",
             "track.fox.b3":
                 "Apple Keychain & Secure Enclave isolation with zero-telemetry architecture",
+            "track.foxgit.meta":
+                "macOS & iOS · Local-First Git Client & On-Device AI",
+            "track.foxgit.desc":
+                "A native Git client built on libgit2 and libssh2 with no shell or subprocesses. Line staging, history, branches, merges, rebases, conflict resolution, remotes, and pull requests, plus optional on-device AI for commit messages, audits, diff explanations, and release notes.",
+            "track.foxgit.b1":
+                "Git engine via libgit2 + libssh2 — no shell, no subprocesses",
+            "track.foxgit.b2":
+                "Complete workflow: line staging, history, branches, merges, rebases, conflicts, remotes, pull requests",
+            "track.foxgit.b3":
+                "Optional on-device AI with local GGUF models for commit messages, audits, diff explanations, and release notes",
             "cap.kicker": "02 // Core Capabilities",
             "cap.title": "Low-Level Systems Engineering Matrix",
             "cap.1.title": "Zero-Trust App Sandbox Architecture",
@@ -58,7 +68,7 @@
             "cap.3.title":
                 "High-Performance Swift & C/C++ Bridging",
             "cap.3.desc":
-                "Eliminate Electron bloat with pure native Swift, deep C/C++ library bridging (OpenSSL, libssh, libgit2), and Metal GPU graphics acceleration.",
+                "Eliminate Electron bloat with pure native Swift, deep C/C++ library bridging (OpenSSL, libssh, libssh2, libgit2), and Metal GPU graphics acceleration.",
             "cap.4.title": "Security Audits & SAST Hardening",
             "cap.4.desc":
                 "Key storage security (Keychain & Secure Enclave), network boundary auditing, and zero-telemetry verification for existing macOS & iOS clients.",
@@ -90,7 +100,7 @@
             "eng.t3.title": "Turnkey Custom SDK / MVP",
             "eng.t3.prefix": "Starting at",
             "eng.t3.desc":
-                "Fixed-scope delivery for native macOS/iOS secure AI client core modules or high-performance C/Swift bridging SDKs.",
+                "Fixed-scope delivery for native macOS/iOS secure AI client core modules, Git engines, or high-performance C/Swift bridging SDKs.",
             "eng.t3.f1": "Fixed-milestone native delivery",
             "eng.t3.f2": "Swift Package / XCFramework packaging",
             "eng.t3.f3": "SAST scan & App Sandbox verification",
@@ -112,22 +122,22 @@
                 general: {
                     subject:
                         "[Advisory Inquiry] Native Apple Engineering & Security",
-                    body: `Hi FoxTerm × UChat AI Advisory,\n\n- Project Overview:\n  [Briefly describe your product, architecture, or security goals]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [e.g., Immediate / Q1 / Flexible]\n\n- Budget Tier:\n  [Tier 1: $250/hr | Tier 2: $4,500/mo | Tier 3: $8,000+]\n\nBest regards,\n[Your Name & Company]`,
+                    body: `Hi FoxTerm × FoxGit × UChat AI Advisory,\n\n- Project Overview:\n  [Briefly describe your product, architecture, or security goals]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [e.g., Immediate / Q1 / Flexible]\n\n- Budget Tier:\n  [Tier 1: $250/hr | Tier 2: $4,500/mo | Tier 3: $8,000+]\n\nBest regards,\n[Your Name & Company]`,
                 },
                 tier1: {
                     subject:
                         "[Tier 1 Inquiry] Architecture & Security Review ($250/hr)",
-                    body: `Hi FoxTerm × UChat AI Advisory,\n\nI would like to schedule a Tier 1: Architecture & Security Review ($250/hr).\n\n- Project Overview:\n  [Briefly describe the architecture or App Sandbox issue]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Preferred week / urgency]\n\n- Budget Tier:\n  Tier 1 ($250/hr)\n\nBest regards,\n[Your Name & Company]`,
+                    body: `Hi FoxTerm × FoxGit × UChat AI Advisory,\n\nI would like to schedule a Tier 1: Architecture & Security Review ($250/hr).\n\n- Project Overview:\n  [Briefly describe the architecture or App Sandbox issue]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Preferred week / urgency]\n\n- Budget Tier:\n  Tier 1 ($250/hr)\n\nBest regards,\n[Your Name & Company]`,
                 },
                 tier2: {
                     subject:
                         "[Tier 2 Inquiry] Fractional Principal Engineer ($4,500/mo)",
-                    body: `Hi FoxTerm × UChat AI Advisory,\n\nI am interested in the Tier 2: Fractional Principal Engineer retainer ($4,500/mo).\n\n- Project Overview:\n  [Team size, tech stack, and engineering priorities]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Target start date]\n\n- Budget Tier:\n  Tier 2 ($4,500/mo)\n\nBest regards,\n[Your Name & Company]`,
+                    body: `Hi FoxTerm × FoxGit × UChat AI Advisory,\n\nI am interested in the Tier 2: Fractional Principal Engineer retainer ($4,500/mo).\n\n- Project Overview:\n  [Team size, tech stack, and engineering priorities]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Target start date]\n\n- Budget Tier:\n  Tier 2 ($4,500/mo)\n\nBest regards,\n[Your Name & Company]`,
                 },
                 tier3: {
                     subject:
                         "[Tier 3 Inquiry] Turnkey Custom SDK / MVP ($8,000+)",
-                    body: `Hi FoxTerm × UChat AI Advisory,\n\nI would like to discuss a fixed-scope Tier 3: Turnkey Custom SDK / MVP engagement.\n\n- Project Overview:\n  [Describe the core module, C/Swift bridge, or AI client MVP]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Target milestone date]\n\n- Budget Tier:\n  Tier 3 (Starting at $8,000)\n\nBest regards,\n[Your Name & Company]`,
+                    body: `Hi FoxTerm × FoxGit × UChat AI Advisory,\n\nI would like to discuss a fixed-scope Tier 3: Turnkey Custom SDK / MVP engagement.\n\n- Project Overview:\n  [Describe the core module, C/Swift bridge, or AI client MVP]\n\n- Target Platform:\n  [macOS / iOS / Both]\n\n- Timeline:\n  [Target milestone date]\n\n- Budget Tier:\n  Tier 3 (Starting at $8,000)\n\nBest regards,\n[Your Name & Company]`,
                 },
             },
         },
@@ -141,7 +151,7 @@
             "hero.title1": "纯原生 Apple 安全架构与",
             "hero.title2": "端侧 AI 底层工程。",
             "hero.subtitle":
-                "协助 AI 初创公司与工程团队，使用纯原生 Swift、Metal 与 C/C++ 引擎打造零遥测、完全符合 App Sandbox 规范的 macOS & iOS 应用。",
+                "FoxTerm、FoxGit 与 UChat AI 背后的团队，协助 AI 初创公司与工程团队，使用纯原生 Swift、Metal 与 C/C++ 引擎打造零遥测、完全符合 App Sandbox 规范的 macOS & iOS 应用。",
             "hero.ctaPrimary": "通过邮件发送需求",
             "hero.ctaCopy": "复制 foxterm@icloud.com",
             "badge.platform": "平台规范",
@@ -151,7 +161,7 @@
             "track.kicker": "01 // 实证作品与背书",
             "track.title": "已上架 App Store 的生产级验证",
             "track.subtitle":
-                "拒绝纸上谈兵。我们的咨询方法论已在两款纯原生 Apple 生态产品中经过严格的生产验证。",
+                "拒绝纸上谈兵。我们的咨询方法论已在三款纯原生 Apple 生态产品中经过严格的生产验证。",
             "track.badgeLive": "已上架 App Store",
             "track.uchat.meta":
                 "macOS & iOS · 本地优先 AI 工作区与沙盒运行时",
@@ -173,6 +183,16 @@
                 "底层 C 库深度桥接：OpenSSL、libssh 与 libvncclient",
             "track.fox.b3":
                 "Apple Keychain & Secure Enclave 硬件隔离与零遥测架构",
+            "track.foxgit.meta":
+                "macOS & iOS · 本地优先 Git 客户端与端侧 AI",
+            "track.foxgit.desc":
+                "基于 libgit2 与 libssh2 的原生 Git 客户端，不使用 shell 或子进程。支持逐行暂存、历史、分支、合并、变基、冲突解决、远程仓库与 Pull Request，并可选启用端侧 AI 生成提交信息、审计、Diff 解释与发布说明。",
+            "track.foxgit.b1":
+                "通过 libgit2 + libssh2 执行 Git 操作，不使用 shell 或子进程",
+            "track.foxgit.b2":
+                "完整工作流：逐行暂存、历史、分支、合并、变基、冲突、远程仓库与 Pull Request",
+            "track.foxgit.b3":
+                "可选端侧 AI（本地 GGUF 模型）：提交信息、审计、Diff 解释与发布说明",
             "cap.kicker": "02 // 核心能力矩阵",
             "cap.title": "底层系统工程服务",
             "cap.1.title": "Zero-Trust App Sandbox Architecture",
@@ -184,7 +204,7 @@
             "cap.3.title":
                 "High-Performance Swift & C/C++ Bridging",
             "cap.3.desc":
-                "摆脱 Electron 内存膨胀与卡顿，深度桥接 C/C++ 底层库（OpenSSL、libssh、libgit2）与 Metal 图形加速。",
+                "摆脱 Electron 内存膨胀与卡顿，深度桥接 C/C++ 底层库（OpenSSL、libssh、libssh2、libgit2）与 Metal 图形加速。",
             "cap.4.title": "Security Audits & SAST Hardening",
             "cap.4.desc":
                 "针对现有 Apple 客户端的密钥存储安全（Keychain / Secure Enclave）、网络边界审计与零遥测架构加固。",
@@ -215,7 +235,7 @@
             "eng.t3.title": "Turnkey Custom SDK / MVP",
             "eng.t3.prefix": "起价",
             "eng.t3.desc":
-                "固定周期交付，定制开发原生 macOS/iOS 安全 AI 客户端核心模块或高性能 C/Swift 桥接 SDK。",
+                "固定周期交付，定制开发原生 macOS/iOS 安全 AI 客户端核心模块、Git 引擎或高性能 C/Swift 桥接 SDK。",
             "eng.t3.f1": "按里程碑固定周期交付",
             "eng.t3.f2": "Swift Package / XCFramework 封装交付",
             "eng.t3.f3": "SAST 静态安全扫描与沙盒验证",
@@ -237,22 +257,22 @@
                 general: {
                     subject:
                         "[技术咨询] 原生 Apple 生态工程与安全架构",
-                    body: `您好 FoxTerm × UChat AI 顾问团队，\n\n- 项目背景 (Project Overview)：\n  [简要描述您的产品、架构或安全目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [例如：近期启动 / Q1 / 灵活]\n\n- 预算档位 (Budget Tier)：\n  [Tier 1: $250/小时 | Tier 2: $4,500/月 | Tier 3: $8,000 起]\n\n此致，\n[您的称呼与公司名称]`,
+                    body: `您好 FoxTerm × FoxGit × UChat AI 顾问团队，\n\n- 项目背景 (Project Overview)：\n  [简要描述您的产品、架构或安全目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [例如：近期启动 / Q1 / 灵活]\n\n- 预算档位 (Budget Tier)：\n  [Tier 1: $250/小时 | Tier 2: $4,500/月 | Tier 3: $8,000 起]\n\n此致，\n[您的称呼与公司名称]`,
                 },
                 tier1: {
                     subject:
                         "[Tier 1 咨询] 架构与安全审计 ($250/小时)",
-                    body: `您好 FoxTerm × UChat AI 顾问团队，\n\n我希望预约 Tier 1：Architecture & Security Review（$250/小时）。\n\n- 项目背景 (Project Overview)：\n  [简要描述架构瓶颈或 App Sandbox 审核问题]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [期望沟通时间]\n\n- 预算档位 (Budget Tier)：\n  Tier 1 ($250/小时)\n\n此致，\n[您的称呼与公司名称]`,
+                    body: `您好 FoxTerm × FoxGit × UChat AI 顾问团队，\n\n我希望预约 Tier 1：Architecture & Security Review（$250/小时）。\n\n- 项目背景 (Project Overview)：\n  [简要描述架构瓶颈或 App Sandbox 审核问题]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [期望沟通时间]\n\n- 预算档位 (Budget Tier)：\n  Tier 1 ($250/小时)\n\n此致，\n[您的称呼与公司名称]`,
                 },
                 tier2: {
                     subject:
                         "[Tier 2 咨询] Fractional Principal Engineer ($4,500/月)",
-                    body: `您好 FoxTerm × UChat AI 顾问团队，\n\n我希望了解 Tier 2：Fractional Principal Engineer 按月顾问服务（$4,500/月）。\n\n- 项目背景 (Project Overview)：\n  [团队规模、当前技术栈与核心研发目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [计划启动时间]\n\n- 预算档位 (Budget Tier)：\n  Tier 2 ($4,500/月)\n\n此致，\n[您的称呼与公司名称]`,
+                    body: `您好 FoxTerm × FoxGit × UChat AI 顾问团队，\n\n我希望了解 Tier 2：Fractional Principal Engineer 按月顾问服务（$4,500/月）。\n\n- 项目背景 (Project Overview)：\n  [团队规模、当前技术栈与核心研发目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [计划启动时间]\n\n- 预算档位 (Budget Tier)：\n  Tier 2 ($4,500/月)\n\n此致，\n[您的称呼与公司名称]`,
                 },
                 tier3: {
                     subject:
                         "[Tier 3 咨询] Turnkey Custom SDK / MVP 定制开发 ($8,000 起)",
-                    body: `您好 FoxTerm × UChat AI 顾问团队，\n\n我希望沟通 Tier 3：Turnkey Custom SDK / MVP 固定周期定制开发。\n\n- 项目背景 (Project Overview)：\n  [描述核心模块、C/Swift 桥接需求或 AI 客户端 MVP 目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [期望交付里程碑]\n\n- 预算档位 (Budget Tier)：\n  Tier 3 ($8,000 起)\n\n此致，\n[您的称呼与公司名称]`,
+                    body: `您好 FoxTerm × FoxGit × UChat AI 顾问团队，\n\n我希望沟通 Tier 3：Turnkey Custom SDK / MVP 固定周期定制开发。\n\n- 项目背景 (Project Overview)：\n  [描述核心模块、C/Swift 桥接需求或 AI 客户端 MVP 目标]\n\n- 目标平台 (Target Platform)：\n  [macOS / iOS / 双端]\n\n- 预计周期 (Timeline)：\n  [期望交付里程碑]\n\n- 预算档位 (Budget Tier)：\n  Tier 3 ($8,000 起)\n\n此致，\n[您的称呼与公司名称]`,
                 },
             },
         },
@@ -334,11 +354,11 @@
 
         // Update EN / 中文 toggle visual states
         document.querySelectorAll(".lang-en").forEach((el) => {
-            el.classList.toggle("text-sky-300", lang === "en");
+            el.classList.toggle("text-fox-300", lang === "en");
             el.classList.toggle("text-zinc-500", lang !== "en");
         });
         document.querySelectorAll(".lang-zh").forEach((el) => {
-            el.classList.toggle("text-sky-300", lang === "zh");
+            el.classList.toggle("text-fox-300", lang === "zh");
             el.classList.toggle("text-zinc-500", lang !== "zh");
         });
 

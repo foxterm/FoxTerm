@@ -23,6 +23,14 @@ module.exports = {
       colors: {
         obsidian: "#0D0D0E",
         surface: "#161618",
+        fox: {
+          200: "#FFD9A8",
+          300: "#FFBF47",
+          400: "#FF8000",
+          500: "#FF5E00",
+          600: "#E03E00",
+          700: "#C42A00",
+        },
       },
     },
   },

@@ -2,7 +2,7 @@
   "name": "foxterm-advisory-site",
   "version": "1.0.0",
   "private": true,
-  "description": "FoxTerm × UChat AI Advisory landing page — source in src/, compiled to out/",
+  "description": "FoxTerm × FoxGit × UChat AI Advisory landing page — source in src/, compiled to out/",
   "scripts": {
     "build": "node scripts/build.js",
     "check": "node scripts/check.js"
